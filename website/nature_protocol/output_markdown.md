@@ -1092,7 +1092,7 @@ sos run pipeline/mnm_regression.ipynb fsusie   --name protocol_example --cwd out
 
 ##### 5. Summary-statistic fine-mapping
 
-**What it does:** the RSS chain harmonizes regional GWAS summary statistics with the LD reference, runs SuSiE-RSS fine-mapping and produces a regional diagnostic plot.
+**What it does:** the RSS chain harmonizes regional GWAS summary statistics with the LD reference, runs SuSiE-rRSS fine-mapping and produces a regional diagnostic plot.
 
 
 ```python

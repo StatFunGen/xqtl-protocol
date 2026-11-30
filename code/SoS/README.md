@@ -8,7 +8,7 @@
 
 ## Advanced QTL analysis and integration
 
-1. `mnm_analysis`: Multivariate and multiple regression analysis, including SuSiE, fSuSiE, mvSuSiE, ColocBoost (for mvSuSiE and ColocBoost input can be QTL individual level data, xQTL summary statistics data and GWAS summary statistics), univariate TWAS weights, mr.mash, mmQTL (individual level data), SuSiE_RSS (xQTL summary statistics data and GWAS summary statistics)
+1. `mnm_analysis`: Multivariate and multiple regression analysis, including SuSiE, fSuSiE, mvSuSiE, ColocBoost (for mvSuSiE and ColocBoost input can be QTL individual level data, xQTL summary statistics data and GWAS summary statistics), univariate TWAS weights, mr.mash, mmQTL (individual level data), SuSiE-rRSS (xQTL summary statistics data and GWAS summary statistics)
 2. `multivariate_genome`: MASH, METAL (genome-wide multivariate analysis)
 3. `enrichment`: GREGOR, sLDSC, and a customized implementation using VEP
 4. `pecotmr_integration`: pair-wise enrichment, colocalization, TWAS and MR using the pecotmr framework; cTWAS and other analysis that uses wrappers from `pecotmr` library

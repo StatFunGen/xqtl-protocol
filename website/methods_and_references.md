@@ -35,7 +35,7 @@ The protocol runs published methods. When you report results, cite the papers fo
 | Method | Module | Reference |
 |---|---|---|
 | SuSiE | [Fine-mapping and TWAS](../code/SoS/mnm_analysis/mnm_methods/mnm_regression.ipynb) | Wang et al. 2020, *J R Stat Soc B* ([doi](https://doi.org/10.1111/rssb.12388)) |
-| SuSiE-RSS | [RSS fine-mapping](../code/SoS/mnm_analysis/mnm_methods/rss_analysis.ipynb) | Zou et al. 2022, *PLoS Genet* ([doi](https://doi.org/10.1371/journal.pgen.1010299)) |
+| SuSiE-rRSS (extends SuSiE-RSS) | [RSS fine-mapping](../code/SoS/mnm_analysis/mnm_methods/rss_analysis.ipynb) | Zou et al. 2022, *PLoS Genet* ([doi](https://doi.org/10.1371/journal.pgen.1010299)) |
 | mvSuSiE | Fine-mapping and TWAS | Zou et al. 2026, *Nat Genet* ([doi](https://doi.org/10.1038/s41588-025-02486-7)) |
 | fSuSiE | Fine-mapping and TWAS | Denault et al. 2025, *bioRxiv* preprint ([doi](https://doi.org/10.1101/2025.08.17.670732)) |
 

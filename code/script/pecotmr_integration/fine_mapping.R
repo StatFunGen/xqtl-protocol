@@ -17,7 +17,7 @@
 # GWAS — one call per per-block GwasSumStats RDS (each carrying its own
 # z-scores + LD sketch; no gene/region concept):
 #   --qtl-sumstats <RDS>           pecotmr::QtlSumStats (QTL RSS mode, from
-#                                   qtl_sumstats_construct.R): SuSiE-RSS over a
+#                                   qtl_sumstats_construct.R): SuSiE-rRSS over a
 #                                   cis window using the collection's ldSketch
 #   --gwas-sumstats <RDS>           pecotmr::GwasSumStats (per LD block,
 #                                   typically from gwas_sumstats_construct.R)
@@ -123,9 +123,9 @@ parser <- add_argument(parser, "--cv-threads",
 parser <- add_argument(parser, "--pip-cutoff-to-skip",
                        help = "Single-effect (SER) pre-screen cutoff (SignalScreenParam pip), QTL mode; 0 = off, <0 = adaptive 3/nVariants",
                        type = "numeric", default = 0)
-# --- GWAS-mode SuSiE-RSS knobs (fineMappingPipeline, GwasSumStats path). SER
+# --- GWAS-mode SuSiE-rRSS knobs (fineMappingPipeline, GwasSumStats path). SER
 # fallback is ON by default (reproduces the single-panel notebook): fit a
-# finite-sample R + EB LD-mismatch SuSiE-RSS and drop to the single-effect (SER)
+# finite-sample R + EB LD-mismatch SuSiE-rRSS and drop to the single-effect (SER)
 # result for regions susieR flags as unreliable. These ride on gwas_args (GWAS
 # mode only); rFinite forwards only when set. susie_rss_control() settings
 # (susieR >= 0.16.6) are passed as a JSON object via --rss-control.
@@ -369,7 +369,7 @@ if (!is.null(fmr_obj)) cs_args$fineMappingResult <- fmr_obj
 
 if (has_gwas || has_qss) {
   # ----- RSS mode (GwasSumStats or QtlSumStats) --------------------------
-  # The SuSiE-RSS knobs below are pipeline arguments of the summary-statistics
+  # The SuSiE-rRSS knobs below are pipeline arguments of the summary-statistics
   # path, which pecotmr documents as "QtlSumStats / GwasSumStats only", so the
   # two RSS inputs share this branch; fineMappingPipeline dispatches on class.
   gss <- readRDS(if (has_gwas) argv$gwas_sumstats else argv$qtl_sumstats)
@@ -383,7 +383,7 @@ if (has_gwas || has_qss) {
   # (keepFullFit = "fallback"); FALSE (default) drops it (keepFullFit = "none").
   # pecotmr's "all" mode is intentionally not exposed.
   keep_full_fit <- if (isTRUE(keep_original_fit)) "fallback" else "none"
-  # SuSiE-RSS knobs, as the SusieRssParam() bundle, where --rss-control is
+  # SuSiE-rRSS knobs, as the SusieRssParam() bundle, where --rss-control is
   # `control`. rFinite and control forward only when set, so an unset field
   # keeps the bundle's own default.
   rss_param_args <- list(serFallback = ser_fallback,

@@ -29,7 +29,7 @@ trait, such as gene expression, splicing, protein level or DNA methylation.
 | **Data preprocessing** | Genotype QC and formatting, phenotype imputation and formatting, covariate and hidden-factor estimation |
 | **QTL association testing** | *cis* and *trans* scans with TensorQTL, quantile-regression QTL, hierarchical multiple testing |
 | **Multivariate modeling** | MASH, to borrow information across tissues and cell types |
-| **Fine-mapping and TWAS** | SuSiE, mvSuSiE, fSuSiE and SuSiE-RSS, from individual-level data or summary statistics, with TWAS weights |
+| **Fine-mapping and TWAS** | SuSiE, mvSuSiE, fSuSiE and SuSiE-rRSS, from individual-level data or summary statistics, with TWAS weights |
 | **GWAS integration** | Colocalization (SuSiE-enloc, ColocBoost), TWAS and cTWAS, INTACT |
 | **Enrichment and validation** | Pathway analysis, GREGOR, stratified LD score regression |
 
