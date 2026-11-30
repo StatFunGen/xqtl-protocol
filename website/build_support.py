@@ -5,7 +5,7 @@ Jupyter Book 2 (MyST) builds straight from the repository layout: the TOC in
 myst.yml points at notebooks where they live, MyST derives a flat page slug from
 each basename (code/SoS/reference_data/reference_data.ipynb -> /reference-data/)
 and resolves relative links and images itself. Nothing needs staging or
-rewriting, so this script covers only the three things MyST does not do:
+rewriting, so this script covers only the four things MyST does not do:
 
   --stage-widget  The workflow builder is a self-contained HTML widget. MyST
                   renders a {raw} html block as escaped text and strips <style>
@@ -18,6 +18,10 @@ rewriting, so this script covers only the three things MyST does not do:
                   published /code/.../<name>.html. MyST publishes /<slug>/, so
                   emit redirect stubs for both legacy forms. Slugs are read back
                   from MyST's own build output rather than recomputed.
+  --site-url      MyST's static build does not know where the site is served,
+                  so sitemap.xml, robots.txt and each page's site config name the
+                  placeholder host http://pre.render. Replace it with the real
+                  address (sitemap entries also gain the base path).
 """
 
 from __future__ import annotations
@@ -282,6 +286,40 @@ def write_redirects(html_root: Path):
     print(f"Wrote {count} compatibility redirects under {html_root}")
 
 
+# --------------------------------------------------------------------------- #
+# Site address in sitemap.xml, robots.txt and page configs
+# --------------------------------------------------------------------------- #
+
+PLACEHOLDER_HOST = "http://pre.render"
+
+
+def write_site_url(html_root: Path, site_url: str):
+    """Replace MyST's placeholder host with the address the site is served from.
+
+    sitemap.xml and robots.txt get the full address (host and base path, e.g.
+    https://statfungen.github.io/xqtl-protocol); the site config embedded in each
+    HTML page holds only the host, as MyST adds the base path itself."""
+    site_url = site_url.rstrip("/")
+    host = re.match(r"https?://[^/]+", site_url)
+    if host is None:
+        raise SystemExit(f"--site-url needs a full address such as https://example.org/path, not {site_url}")
+    host = host.group(0)
+    count = 0
+    for name in ("sitemap.xml", "robots.txt"):
+        path = html_root / name
+        if path.exists():
+            text = path.read_text(encoding="utf-8")
+            if PLACEHOLDER_HOST in text:
+                path.write_text(text.replace(PLACEHOLDER_HOST, site_url), encoding="utf-8")
+                count += 1
+    for path in html_root.rglob("*.html"):
+        text = path.read_text(encoding="utf-8")
+        if PLACEHOLDER_HOST in text:
+            path.write_text(text.replace(PLACEHOLDER_HOST, host), encoding="utf-8")
+            count += 1
+    print(f"Replaced {PLACEHOLDER_HOST} with {site_url} in {count} files under {html_root}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stage-widget", action="store_true",
@@ -292,10 +330,12 @@ def main(argv=None):
                         help="write the standalone builder page to this path (refreshes the committed copy)")
     parser.add_argument("--redirects", type=Path, metavar="HTML_ROOT",
                         help="write legacy-URL redirect stubs into a built site")
+    parser.add_argument("--site-url", nargs=2, metavar=("HTML_ROOT", "URL"),
+                        help="replace MyST's placeholder host with URL in a built site's sitemap, robots.txt and pages")
     args = parser.parse_args(argv)
 
-    if not any([args.stage_widget, args.widget, args.widget_file, args.redirects]):
-        parser.error("provide --stage-widget, --widget, --widget-file or --redirects")
+    if not any([args.stage_widget, args.widget, args.widget_file, args.redirects, args.site_url]):
+        parser.error("provide --stage-widget, --widget, --widget-file, --redirects or --site-url")
     if args.stage_widget:
         stage_widget_notebook()
     if args.widget:
@@ -305,6 +345,8 @@ def main(argv=None):
         print(f"Wrote {args.widget_file}")
     if args.redirects:
         write_redirects(args.redirects)
+    if args.site_url:
+        write_site_url(Path(args.site_url[0]), args.site_url[1])
 
 
 if __name__ == "__main__":
