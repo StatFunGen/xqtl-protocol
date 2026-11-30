@@ -29,15 +29,17 @@ The protocol runs published methods. When you report results, cite the papers fo
 | TensorQTL | [TensorQTL](../code/SoS/association_scan/TensorQTL/TensorQTL.ipynb) | Taylor-Weiner et al. 2019, *Genome Biol* ([doi](https://doi.org/10.1186/s13059-019-1836-7)) |
 | Hierarchical multiple testing | [QTL post-processing](../code/SoS/association_scan/qtl_association_postprocessing.ipynb) | Huang et al. 2018, *Nucleic Acids Res* ([doi](https://doi.org/10.1093/nar/gky780)) |
 | MASH | [MASH](../code/SoS/multivariate_genome/MASH/mash_fit.ipynb) | Urbut et al. 2019, *Nat Genet* ([doi](https://doi.org/10.1038/s41588-018-0268-8)) |
+| Quantile QTL and quantile TWAS | [Quantile QTL and TWAS](../code/SoS/association_scan/quantile_models/qr_and_twas.ipynb) | Liu et al. 2025, *Research Square* preprint ([doi](https://doi.org/10.21203/rs.3.rs-8219833/v1)) |
 
 ## Fine-mapping
 
 | Method | Module | Reference |
 |---|---|---|
 | SuSiE | [Fine-mapping and TWAS](../code/SoS/mnm_analysis/mnm_methods/mnm_regression.ipynb) | Wang et al. 2020, *J R Stat Soc B* ([doi](https://doi.org/10.1111/rssb.12388)) |
-| SuSiE-RSS | [RSS fine-mapping](../code/SoS/mnm_analysis/mnm_methods/rss_analysis.ipynb) | Zou et al. 2022, *PLoS Genet* ([doi](https://doi.org/10.1371/journal.pgen.1010299)) |
+| SuSiE-rRSS (extends SuSiE-RSS) | [RSS fine-mapping](../code/SoS/mnm_analysis/mnm_methods/rss_analysis.ipynb) | Zou et al. 2022, *PLoS Genet* ([doi](https://doi.org/10.1371/journal.pgen.1010299)) |
 | mvSuSiE | Fine-mapping and TWAS | Zou et al. 2026, *Nat Genet* ([doi](https://doi.org/10.1038/s41588-025-02486-7)) |
 | fSuSiE | Fine-mapping and TWAS | Denault et al. 2025, *bioRxiv* preprint ([doi](https://doi.org/10.1101/2025.08.17.670732)) |
+| SS-SER (small-sample calibration) | Fine-mapping and TWAS | Denault et al. 2025, *bioRxiv* preprint ([doi](https://doi.org/10.1101/2025.05.16.654543)) |
 
 ## GWAS integration
 
@@ -46,6 +48,7 @@ The protocol runs published methods. When you report results, cite the papers fo
 | ColocBoost | [ColocBoost](../code/SoS/mnm_analysis/mnm_methods/colocboost.ipynb) | Cao et al. 2025, *medRxiv* preprint ([doi](https://doi.org/10.1101/2025.04.17.25326042)) |
 | enloc | [SuSiE-enloc](../code/SoS/pecotmr_integration/SuSiE_enloc.ipynb) | Wen et al. 2017, *PLoS Genet* ([doi](https://doi.org/10.1371/journal.pgen.1006646)) |
 | cTWAS | [TWAS, cTWAS and MR](../code/SoS/pecotmr_integration/twas_ctwas.ipynb) | Zhao et al. 2024, *Nat Genet* ([doi](https://doi.org/10.1038/s41588-023-01648-9)) |
+| FGMB atlas (multi-context TWAS weights) | TWAS, cTWAS and MR | Liu et al. 2026, *medRxiv* preprint ([doi](https://doi.org/10.64898/2026.05.15.26353329)) |
 | INTACT | [INTACT](../code/SoS/pecotmr_integration/intact.ipynb) | Okamoto et al. 2023, *Am J Hum Genet* 110(1):44–57 |
 
 ## Enrichment and validation
@@ -55,4 +58,5 @@ The protocol runs published methods. When you report results, cite the papers fo
 | S-LDSC | [S-LDSC enrichment](../code/SoS/enrichment/sldsc_enrichment.ipynb) | Finucane et al. 2015, *Nat Genet* ([doi](https://doi.org/10.1038/ng.3404)) |
 | LD score regression | S-LDSC enrichment | Bulik-Sullivan et al. 2015, *Nat Genet* ([doi](https://doi.org/10.1038/ng.3211)) |
 | GREGOR | [GREGOR](../code/SoS/enrichment/gregor.ipynb) | Schmidt et al. 2015, *Bioinformatics* ([PubMed](https://pubmed.ncbi.nlm.nih.gov/25886982/)) |
+| scEEMS | [scEEMS training](../code/SoS/xqtl_modifier_score/ems_training.ipynb) | Lakhani et al. 2025, *medRxiv* preprint ([doi](https://doi.org/10.64898/2025.12.03.25341562)) |
 | Generalized TAD boundaries | [Generalized TADB](../code/SoS/reference_data/generalized_TADB.ipynb) | McArthur et al. 2021, *Am J Hum Genet* ([doi](https://doi.org/10.1016/j.ajhg.2021.01.001)) |
