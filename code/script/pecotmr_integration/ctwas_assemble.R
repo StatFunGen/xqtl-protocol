@@ -29,6 +29,11 @@
 #   --method               Which TWAS method to feed into ctwas. Empty uses
 #                          each gene's best method by cross-validated r-squared
 #                          (pecotmr's WeightSelectionParam(methods = "best")).
+#   --metric               CV metric for choosing the best method (default rsq)
+#   --pval_metric          Comma-separated CV p-value metrics in preference order
+#                          (default adj_rsq_pval,pval)
+#   --rsq-cutoff           Minimum CV R-squared (default 0 disables the cutoff)
+#   --rsq-pval-cutoff      Exclusive CV p-value limit (default Inf disables it)
 #   --twas-z               Optional TWAS-Z GRanges RDS
 #   --twas-weight-cutoff   Pass-through (default 0)
 #   --cs-min-cor           Pass-through (default 0.8)
@@ -60,6 +65,18 @@ parser <- add_argument(parser, "--fine-mapping-results",
 parser <- add_argument(parser, "--method",
                        help = "Which TWAS method to feed into ctwas (default: each gene's best method by CV r-squared)",
                        type = "character", default = "")
+parser <- add_argument(parser, "--metric",
+                       help = "CV metric for choosing the best method, e.g. rsq or adj_rsq",
+                       type = "character", default = "rsq")
+parser <- add_argument(parser, "--pval_metric",
+                       help = "Comma-separated CV p-value metrics in preference order",
+                       type = "character", default = "adj_rsq_pval,pval")
+parser <- add_argument(parser, "--rsq-cutoff",
+                       help = "Minimum CV R-squared (0 disables the cutoff)",
+                       type = "numeric", default = 0)
+parser <- add_argument(parser, "--rsq-pval-cutoff",
+                       help = "Exclusive CV p-value limit (Inf disables the cutoff)",
+                       type = "numeric", default = Inf)
 parser <- add_argument(parser, "--twas-z",
                        help = "Optional TWAS-Z GRanges RDS",
                        type = "character", default = "")
@@ -180,8 +197,12 @@ inputs <- assembleCtwasInputs(
   twasWeights       = weightObjs,
   twasZ             = tz,
   fineMappingResult = fmr,
-  weightSelectionParam = if (nzchar(argv$method))
-    WeightSelectionParam(methods = argv$method) else WeightSelectionParam(),
+  weightSelectionParam = WeightSelectionParam(
+    methods    = if (nzchar(argv$method)) argv$method else "best",
+    metric     = argv$metric,
+    pvalMetric = split_paths(argv$pval_metric),
+    cutoff     = argv$rsq_cutoff,
+    pvalCutoff = argv$rsq_pval_cutoff),
   variantPruningParam = VariantPruningParam(
     weightCutoff = argv$twas_weight_cutoff,
     csMinCor     = argv$cs_min_cor,
