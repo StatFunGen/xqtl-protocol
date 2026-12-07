@@ -64,6 +64,8 @@ def _cases():
     return cases
 
 def _fixture_exists(path_text):
+    # a {name} placeholder (e.g. {chrom}) stands for any value: the workflows expand it per chromosome
+    path_text = re.sub(r"\{[A-Za-z_]+\}", "*", path_text)
     candidate = REPO / path_text
     return bool(glob.glob(str(candidate))) if glob.has_magic(path_text) else candidate.exists()
 
