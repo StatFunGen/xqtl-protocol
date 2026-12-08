@@ -191,8 +191,8 @@
   "colocboost": "Two signals at the same locus (a QTL and a GWAS hit, or QTLs in two cell types) may share a causal variant or merely sit in the same LD block. Colocalization tries to tell those apart.",
   "covariate_formatting": "The association scan takes a single covariate file, but covariates arrive from several places: batch and demographic variables you supply, genotype principal components from PCA, and hidden factors from the Hidden Factors module. This step merges them, reconciles sample identifiers across the sources, and writes the combined matrix in the orientation the scan expects.",
   "covariate_hidden_factor": "Unmeasured differences in batch, cell composition, RNA quality, or other latent processes can induce correlation among molecular phenotypes. This module estimates hidden factors from the phenotype matrix after accounting for known covariates.",
-  "ems_prediction": "Not yet available: the prediction step is not implemented, so this module does not produce scores yet. When finished, it will apply the CatBoost model (.cbm) from scEEMS Training to the variants of one cohort and chromosome, using the feature settings in the data config, and write the predicted probability that each variant is a causal eQTL",
-  "ems_training": "Most disease-associated GWAS variants lie in non-coding regions of the genome, where they likely modulate gene expression. However, bulk-tissue eQTL studies fail to explain the majority of these variants, a phenomenon termed \"missing regulation\" (Connally et al., 2022).",
+  "ems_prediction": "Scores any variant, for the genes near it, with the published scEEMS models: it computes the variant's 4,840 features as they were computed for the training data (Enformer, ChromBPNet, GPN-STAR, gnomAD and the annotation and distance features) and returns, for each cell type, the probability that the variant is a causal eQTL variant for the gene.",
+  "ems_training": "scEEMS learns, for each of six brain cell types, which variants near a gene are causal eQTL variants, from 4,840 features per variant-gene pair (deep learning variant effect predictions, the GPN-STAR score, ABC scores, cell type annotations, distance to the TSS, allele frequency and gene constraint). This module retrains the three CatBoost models leaving one chromosome out at a time and reports their held-out AUPRC, or checks the published models on the same test sets; it can also rerun the feature-category weight search and select training pairs from your own fine-mapping.",
   "eoo_enrichment": "A variant set that overlaps an annotation more often than chance would predict is evidence that the annotation marks functional sequence. Counting the overlap is easy; putting an error bar on it is not, because variants are correlated along the genome and so cannot be resampled independently.",
   "gene_annotation": "Molecular phenotype matrices arrive keyed only by a feature identifier, such as an ENSEMBL gene ID, a UniProt accession, or a LeafCutter intron-cluster label, but every downstream QTL step needs a genomic position to define a cis window. This module attaches those coordinates, turning a plain matrix into a coordinate-sorted, bgzipped and tabix-indexed bed.gz file.",
   "generalized_TADB": "Analyses that work locus by locus need a definition of \"locus\". Using a fixed window around each gene is simple but arbitrary: regulatory contacts do not respect a fixed distance, and two genes in the same regulatory neighborhood get analyzed as if independent.",
@@ -254,7 +254,7 @@
   "intact": "20 s for 1 test",
   "eoo_enrichment": "19 s for 1 test",
   "gregor": "19 s for 2 tests",
-  "ems_training": "15 s for 3 tests",
+  "ems_training": "8 s for 2 tests",
   "VCF_QC": "12 s for 5 tests",
   "generalized_TADB": "10 s for 1 test",
   "covariate_formatting": "10 s for 2 tests",
@@ -266,7 +266,8 @@
   "apa_calling": "22s on example data (6 workflows)",
   "RNA_calling": "1m 20s on example data (16 workflows)",
   "bulk_expression_normalization": "12s on example data",
-  "pseudobulk_preprocessing": "30s on example data (4 workflows)"
+  "pseudobulk_preprocessing": "30s on example data (4 workflows)",
+  "ems_prediction": "9 s for 2 tests"
  },
  "outPrev": {
   "covariate_hidden_factor": {
@@ -1525,8 +1526,12 @@
     "A learned score estimating the probability that a variant has a regulatory effect on a gene."
    ],
    [
-    "Training label",
-    "An observed outcome used to teach a predictive model which genomic patterns distinguish regulatory variants."
+    "Leave-one-chromosome-out (LOCO)",
+    "Training on all chromosomes but one and testing on the one left out, so every reported accuracy comes from variants the model never saw."
+   ],
+   [
+    "AUPRC",
+    "Area under the precision-recall curve: how well the scores rank true causal variants above the others; a random score gets the fraction of positives."
    ]
   ],
   "ems_prediction": [
@@ -1535,8 +1540,8 @@
     "A learned score estimating the probability that a variant has a regulatory effect on a gene."
    ],
    [
-    "Calibration",
-    "Agreement between predicted probabilities and the observed frequency of the corresponding outcome."
+    "Variant effect prediction",
+    "The change a sequence model (Enformer, ChromBPNet) predicts in a molecular readout when the reference allele is replaced by the alternate one."
    ]
   ]
  }

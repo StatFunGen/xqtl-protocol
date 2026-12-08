@@ -2,7 +2,9 @@
  "_about": "Builder steps whose command is not run on the example data by tests/notebooks/test_builder_examples.py, each with the reason. Every other builder step is run there exactly as the builder shows it.",
  "steps": [
   "METAL|METAL",
-  "ems_prediction|predict",
+  "ems_prediction|chrombpnet",
+  "ems_prediction|enformer",
+  "ems_prediction|features",
   "mnm_regression|mvfsusie",
   "qr_and_twas|quantile_qtl_twas_weight",
   "reference_data_preparation|download_dbsnp",
@@ -12,7 +14,9 @@
  ],
  "reasons": {
   "METAL|METAL": "No example summary statistics for several cohorts yet; the command has placeholder paths.",
-  "ems_prediction|predict": "Coming soon: the predict step is still a stub in gems_pipeline.R and writes no predictions.",
+  "ems_prediction|chrombpnet": "Needs the 60 ChromBPNet and BPNet models of the real data release (1.5 GB), which the example files leave out; the notebook tests run it on two real variants near PICALM with the 10 models they need, from ghcr.io.",
+  "ems_prediction|enformer": "Needs the Enformer weights (1 GB, download_enformer) and, for more than a handful of variants, a GPU; the notebook tests download the weights and run it on two real variants near PICALM.",
+  "ems_prediction|features": "Needs the Enformer and ChromBPNet outputs of the two steps before it; the notebook tests run it on two real variants near PICALM, which get the release's features, and on stand-in model outputs for toy variants.",
   "mnm_regression|mvfsusie": "Work in progress in the module itself.",
   "qr_and_twas|quantile_qtl_twas_weight": "Coming soon: qQTLR does not yet work with the current pecotmr release.",
   "reference_data_preparation|download_dbsnp": "Downloads the dbSNP VCF, 16 GB; tests/notebooks/reference_data/test_download_urls.py checks that the URL still answers, without downloading it.",
