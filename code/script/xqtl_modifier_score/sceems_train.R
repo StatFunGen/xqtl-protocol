@@ -19,7 +19,7 @@
 #                       confidence intervals of AUPRC(weighted_full) - AUPRC(comparison model):
 #                       TEST_PRED_DIR/auprc.json.
 #   evaluate_published  score every chromosome's test set with the models in MODEL_DIR (e.g. the published models
-#                       converted by sceems_release.R) into TEST_PRED_DIR/test_pred_<chrom>.parquet, then as
+#                       converted by sceems_release.py) into TEST_PRED_DIR/test_pred_<chrom>.parquet, then as
 #                       evaluate. No training.
 # Missing gene_lof and gnomad_MAF are filled with their median over the frame being built: the 21 training
 # chromosomes when training, each chromosome's test set when scoring the published models (as upstream).
@@ -43,7 +43,7 @@ p <- add_argument(p, "--gnomad-maf", type = "character",
                   help = "[train, evaluate_published] gnomAD frequencies: directory of gnomad_MAF_<chrom>.tsv or one TSV")
 p <- add_argument(p, "--gpn-star", type = "character", help = "[train, evaluate_published] GPN-STAR scores parquet")
 p <- add_argument(p, "--columns-dict", type = "character",
-                  help = "[train, evaluate_published] columns_dict.json (sceems_release.R)")
+                  help = "[train, evaluate_published] columns_dict.json (sceems_release.py)")
 p <- add_argument(p, "--weights", type = "character", help = "[train] best_configs_<cohort>.json category weights")
 p <- add_argument(p, "--model-dir", type = "character",
                   help = "[train] output, [evaluate_published] input: <model>_<chrom>.cbm and feature_cols.json")
@@ -184,7 +184,7 @@ evaluate_published <- function(argv) {
     X <- build_X(dft, cd, gpn[gpn_chrom == ch, ], fc$cols, fc$abscols)$X
     out <- test_predictions(dft, ch, X, function(m, X) {
       f <- model_file(argv$model_dir, m, ch)                     # a retrained set may lack weighted_restricted
-      if (file.exists(f)) predict_cbm(load_cbm(f), X) else NA_real_
+      if (file.exists(f)) predict_cbm(load_cbm(f, length(fc$FEATS)), X) else NA_real_
     })
     write_parquet(out, file.path(argv$test_pred_dir, sprintf("test_pred_%s.parquet", ch)))
     message(sprintf("[%s %s] scored %d test pairs", argv$cohort, ch, nrow(out)))

@@ -42,7 +42,7 @@ p <- add_argument(p, "--gene-lof", type = "character", help = "[search] GeneBaye
 p <- add_argument(p, "--gnomad-maf", type = "character",
                   help = "[search] gnomAD frequencies: directory of gnomad_MAF_<chrom>.tsv or one TSV")
 p <- add_argument(p, "--gpn-star", type = "character", help = "[search] GPN-STAR scores parquet")
-p <- add_argument(p, "--columns-dict", type = "character", help = "[search] columns_dict.json (sceems_release.R)")
+p <- add_argument(p, "--columns-dict", type = "character", help = "[search] columns_dict.json (sceems_release.py)")
 p <- add_argument(p, "--trials", type = "character", help = "[search] trial table (TSV), created or resumed")
 p <- add_argument(p, "--n-sobol", type = "numeric", default = 40, help = "[search] Sobol trials")
 p <- add_argument(p, "--n-gp", type = "numeric", default = 40, help = "[search] Gaussian-process trials")

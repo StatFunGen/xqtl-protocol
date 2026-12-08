@@ -1,7 +1,7 @@
 # sceems_common.R
 #
-# Shared code of the scEEMS 2.0 scripts in this directory (sceems_release.R, sceems_training_sets.R,
-# sceems_train.R, sceems_weight_search.R, sceems_featurize.R): the feature matrix every model is trained on
+# Shared code of the scEEMS 2.0 R scripts in this directory (sceems_training_sets.R, sceems_train.R,
+# sceems_weight_search.R, sceems_featurize.R): the feature matrix every model is trained on
 # and scored with, the CatBoost settings, readers for the tables of the data release, and AUPRC. It is the R
 # port of scEEMS shared/featurize.py (github.com/daklab/scEEMS, commit 35f1cd3), so that, as upstream, a model
 # is always scored on the feature matrix it was trained on. scEEMS is MIT-licensed (Copyright (c) 2024-2025 scEEMS
@@ -22,7 +22,7 @@
 # are swapped relative to their meaning. The published models were trained this way; both columns are in the
 # variant_type category, so category weights are unaffected.
 #
-# Model layout, shared by the converted published models (sceems_release.R) and retrained ones (sceems_train.R):
+# Model layout, shared by the converted published models (sceems_release.py) and retrained ones (sceems_train.R):
 #   MODEL_DIR/<model>_chr<N>.cbm   one model per held-out chromosome; <model> is one of MODELS
 #   MODEL_DIR/feature_cols.json    cols and abscols (compute_cols) and FEATS, the order the models were trained on
 
@@ -238,11 +238,15 @@ feature_weights <- function(weights, FEATS, column_dict) {
 # ------------------------------------------------------------------ models
 model_file <- function(model_dir, model, chrom) file.path(model_dir, sprintf("%s_%s.cbm", model, chrom))
 
-# catboost.load_model prints CatBoost's warnings about the published models' saved parameters (~155 KB each)
-# to stdout; they do not affect predictions, so they are captured and dropped
-load_cbm <- function(path) {
+# A saved model, checked against the number of features in its feature_cols.json: CatBoost refuses a feature matrix
+# narrower than the model but scores a wider one by column position without complaint. catboost.load_model prints
+# CatBoost's warnings about the published models' saved parameters (~155 KB each) to stdout; they do not affect
+# predictions, so they are captured and dropped
+load_cbm <- function(path, n_features) {
   m <- NULL
   invisible(utils::capture.output(m <- catboost::catboost.load_model(path)))
+  nf <- nrow(catboost::catboost.get_feature_importance(m))
+  if (nf != n_features) stop(path, ": ", nf, " features, but feature_cols.json lists ", n_features)
   m
 }
 

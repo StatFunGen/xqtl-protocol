@@ -62,7 +62,7 @@ p <- add_argument(p, "--vcf", type = "character",
 p <- add_argument(p, "--targets", type = "character", help = "[features] targets_human.txt (Enformer tracks)")
 p <- add_argument(p, "--annotations", type = "character", help = "[features] celltype_annotations.bed.gz")
 p <- add_argument(p, "--abc", type = "character", help = "[features] abc_scores.tsv.gz")
-p <- add_argument(p, "--columns-dict", type = "character", help = "[features, score] columns_dict.json (sceems_release.R)")
+p <- add_argument(p, "--columns-dict", type = "character", help = "[features, score] columns_dict.json (sceems_release.py)")
 p <- add_argument(p, "--features", type = "character", help = "[score] --out-dir of features")
 p <- add_argument(p, "--gnomad-maf", type = "character",
                   help = "[score] --out of gnomad (or a directory of gnomad_MAF_<chrom>.tsv)")
@@ -704,7 +704,8 @@ score <- function(argv) {
         pred <- rep(NA_real_, nrow(df))
         for (chrom in unique(df$`_chrom`)) {
           i <- which(df$`_chrom` == chrom)
-          pred[i] <- predict_cbm(load_cbm(model_file(file.path(argv$model_root, c), m, chrom)), X[i, , drop = FALSE])
+          pred[i] <- predict_cbm(load_cbm(model_file(file.path(argv$model_root, c), m, chrom), length(fc$FEATS)),
+                                 X[i, , drop = FALSE])
         }
         o[[paste0("pred_", sub("_mega_eQTL$", "", c), "_", m)]] <- pred      # e.g. pred_Mic_weighted_full
       }

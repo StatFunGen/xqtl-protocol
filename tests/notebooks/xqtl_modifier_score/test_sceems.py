@@ -1,7 +1,7 @@
 """Notebook tier: ems_training.ipynb and ems_prediction.ipynb (scEEMS 2.0).
 
-Workers: the R port of scEEMS in code/script/xqtl_modifier_score/ (sceems_release.R, sceems_train.R,
-sceems_weight_search.R, sceems_training_sets.R, sceems_featurize.R; shared code in sceems_common.R).
+Workers: the R port of scEEMS in code/script/xqtl_modifier_score/ (sceems_train.R, sceems_weight_search.R,
+sceems_training_sets.R, sceems_featurize.R; shared code in sceems_common.R) and sceems_release.py (convert).
 sceems_enformer.py and sceems_chrombpnet.py run on two real variants, with the Enformer weights (1 GB) that
 download_enformer fetches from Hugging Face and the 10 ChromBPNet and BPNet models the two variants need (256 MB),
 which the test fetches without a login from the public ghcr.io package statfungen/xqtl-protocol/sceems-chrombpnet-test
