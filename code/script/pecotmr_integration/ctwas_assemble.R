@@ -29,8 +29,8 @@
 #   --method               Which TWAS method to feed into ctwas. Empty uses
 #                          each gene's best method by cross-validated r-squared
 #                          (pecotmr's WeightSelectionParam(methods = "best")).
-#   --metric               CV metric for choosing the best method (default rsq)
-#   --pval_metric          Comma-separated CV p-value metrics in preference order
+#   --rsq-option           CV metric for choosing the best method (default rsq)
+#   --rsq-pval-option      Comma-separated CV p-value metrics in preference order
 #                          (default adj_rsq_pval,pval)
 #   --rsq-cutoff           Minimum CV R-squared (default 0 disables the cutoff)
 #   --rsq-pval-cutoff      Exclusive CV p-value limit (default Inf disables it)
@@ -65,10 +65,10 @@ parser <- add_argument(parser, "--fine-mapping-results",
 parser <- add_argument(parser, "--method",
                        help = "Which TWAS method to feed into ctwas (default: each gene's best method by CV r-squared)",
                        type = "character", default = "")
-parser <- add_argument(parser, "--metric",
+parser <- add_argument(parser, "--rsq-option",
                        help = "CV metric for choosing the best method, e.g. rsq or adj_rsq",
                        type = "character", default = "rsq")
-parser <- add_argument(parser, "--pval_metric",
+parser <- add_argument(parser, "--rsq-pval-option",
                        help = "Comma-separated CV p-value metrics in preference order",
                        type = "character", default = "adj_rsq_pval,pval")
 parser <- add_argument(parser, "--rsq-cutoff",
@@ -199,8 +199,8 @@ inputs <- assembleCtwasInputs(
   fineMappingResult = fmr,
   weightSelectionParam = WeightSelectionParam(
     methods    = if (nzchar(argv$method)) argv$method else "best",
-    metric     = argv$metric,
-    pvalMetric = split_paths(argv$pval_metric),
+    metric     = argv$rsq_option,
+    pvalMetric = split_paths(argv$rsq_pval_option),
     cutoff     = argv$rsq_cutoff,
     pvalCutoff = argv$rsq_pval_cutoff),
   variantPruningParam = VariantPruningParam(

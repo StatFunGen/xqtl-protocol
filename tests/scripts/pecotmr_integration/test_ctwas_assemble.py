@@ -61,7 +61,7 @@ saveRDS(weights, args[2])
     out = tmp_path / "adjusted_cv_inputs.rds"
     p = run_r(repo_root / "code/script/pecotmr_integration/ctwas_assemble.R",
               ["--manifest", ctwas_chain["manifest"], "--twas-weights", weights,
-               "--metric", "adj_rsq", "--pval_metric", "adj_rsq_pval",
+               "--rsq-option", "adj_rsq", "--rsq-pval-option", "adj_rsq_pval",
                "--rsq-cutoff", rsq_cutoff, "--rsq-pval-cutoff", pval_cutoff,
                "--output", out], timeout=300)
     if passes:
