@@ -45,7 +45,16 @@ def _worker_env():
     tasks,workflows}`` — with no SoS-specific env override, and the process
     ``cwd`` is load-bearing here (tests set it to the repo root for relative
     ``code/script`` resolution), so cwd can't be the isolation seam. HOME is the
-    only lever that fully separates two concurrent ``sos run`` processes.
+    only lever for that tree.
+
+    SoS keeps its step locks elsewhere: ``<tempfile.gettempdir()>/<user>/.sos/
+    <sig_id>.lock``, where ``sig_id`` hashes the step and its input/output paths
+    as written, not the cwd. Two workers running the same step with the same
+    relative paths from different scratch folders (the builder examples do this)
+    compute the same lock, and SoS takes it non-blocking, so the second run fails
+    with "Failed to obtain lock". A per-worker TMPDIR gives each worker its own
+    lock directory. It is kept short and outside HOME because macOS limits
+    AF_UNIX socket paths to 104 bytes and Python creates sockets under TMPDIR.
 
     We isolate PER WORKER, not per call: under ``--dist loadscope`` a test file
     runs entirely on one worker and a worker runs its tests serially, so a
@@ -61,8 +70,11 @@ def _worker_env():
         return None
     home = Path(tempfile.gettempdir()) / "xqtl_test_home" / worker
     (home / ".sos").mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.gettempdir()) / "xqtl_tmp" / worker
+    tmp.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
     env["HOME"] = str(home)
+    env["TMPDIR"] = str(tmp)
     return env
 
 

@@ -34,6 +34,44 @@ def test_ctwas_assemble_list_file(ctwas_chain, run_r, repo_root, tmp_path):
                             mode="tolerant", rtol=1e-6, atol=1e-8, normalize_paths=True)
 
 
+@pytest.mark.parametrize(("rsq_cutoff", "pval_cutoff", "passes"), [
+    ("0.2", "0.05", True),
+    ("0.21", "0.05", False),
+    ("0.2", "0.01", False),
+])
+def test_ctwas_assemble_adjusted_rsq(ctwas_chain, run_r, read_rds, repo_root, tmp_path,
+                                     rsq_cutoff, pval_cutoff, passes):
+    weights = tmp_path / "adjusted_cv_weights.rds"
+    make_weights = tmp_path / "set_adjusted_cv.R"
+    make_weights.write_text(r"""
+library(pecotmr)
+library(S4Vectors)
+args <- commandArgs(TRUE)
+weights <- readRDS(args[1])
+mcols(weights)$cvResult <- SimpleList(lapply(as.list(mcols(weights)$methods), function(methods) {
+    setNames(lapply(methods, function(method) {
+        list(metrics = c(adj_rsq = 0.2, adj_rsq_pval = 0.01))
+    }), methods)
+}))
+saveRDS(weights, args[2])
+""")
+    fixture = run_r(make_weights, [repo_root / WEIGHTS, weights])
+    assert fixture.returncode == 0, fixture.stdout + fixture.stderr
+
+    out = tmp_path / "adjusted_cv_inputs.rds"
+    p = run_r(repo_root / "code/script/pecotmr_integration/ctwas_assemble.R",
+              ["--manifest", ctwas_chain["manifest"], "--twas-weights", weights,
+               "--rsq-option", "adj_rsq", "--rsq-pval-option", "adj_rsq_pval",
+               "--rsq-cutoff", rsq_cutoff, "--rsq-pval-cutoff", pval_cutoff,
+               "--output", out], timeout=300)
+    if passes:
+        assert p.returncode == 0, p.stdout + p.stderr
+        assert read_rds(out)["class"] == "list"
+    else:
+        assert p.returncode != 0
+        assert "no weights cleared WeightSelectionParam" in p.stdout + p.stderr
+
+
 def _assemble(run_r, repo_root, manifest, out, extra=()):
     """ctwas_assemble.R with the ctwas_chain arguments plus `extra`."""
     return run_r(repo_root / "code/script/pecotmr_integration/ctwas_assemble.R",
