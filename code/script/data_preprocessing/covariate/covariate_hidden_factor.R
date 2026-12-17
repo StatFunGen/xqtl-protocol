@@ -213,6 +213,7 @@ run_marchenko <- function(opt) {
   # Write output
   bname    <- sub("\\.bed\\.gz$", "", basename(opt$phenoFile))
   out_file <- file.path(opt$cwd, paste0(bname, ".Marchenko_PC.gz"))
+  save_pca_diagnostics(eig, n_factors, sub("\\.gz$", "", out_file), "Marchenko", lambda_plus)
   write_tsv(factors, out_file)   # readr detects .gz and compresses automatically
   cat(sprintf("Output: %s (%d factors × %d samples)\n",
               out_file, n_factors, ncol(mat)))
@@ -234,6 +235,47 @@ run_compute_residual <- function(opt) {
   write_bgzip_bed(res$resid_df, out_file)
   cat(sprintf("compute_residual output: %s (%d genes × %d samples)\n",
               out_file, ncol(res$residuals), nrow(res$residuals)))
+}
+
+# Save eigenvalues and a scree plot so the choice of K can be checked later.
+# Writes <prefix>.eigenvalues.tsv, <prefix>.scree.rds and <prefix>.scree.pdf.
+save_pca_diagnostics <- function(eigenvalues, n_factors, prefix, method, mp_upper_edge = NA_real_) {
+  eigenvalues <- as.numeric(eigenvalues)
+  var_explained <- eigenvalues / sum(eigenvalues)
+  eig_df <- data.frame(
+    PC = seq_along(eigenvalues),
+    eigenvalue = eigenvalues,
+    variance_explained = var_explained,
+    cumulative_variance_explained = cumsum(var_explained),
+    retained = seq_along(eigenvalues) <= n_factors
+  )
+  dir.create(dirname(prefix), showWarnings = FALSE, recursive = TRUE)
+  write.table(eig_df, paste0(prefix, ".eigenvalues.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+  saveRDS(
+    list(
+      eigenvalues = eigenvalues, variance_explained = var_explained,
+      n_factors = n_factors, method = method, mp_upper_edge = mp_upper_edge
+    ),
+    paste0(prefix, ".scree.rds")
+  )
+  pdf(paste0(prefix, ".scree.pdf"), width = 6, height = 4.5)
+  plot(eig_df$PC, eig_df$eigenvalue,
+    type = "b", pch = 19, cex = 0.6, xlab = "Principal component", ylab = "Eigenvalue",
+    main = sprintf("Scree plot (%s): %d factors retained", method, n_factors)
+  )
+  abline(v = n_factors + 0.5, lty = 2, col = "red")
+  legend_text <- "cutoff for retained factors"
+  legend_col <- "red"
+  legend_lty <- 2
+  if (is.finite(mp_upper_edge)) {
+    abline(h = mp_upper_edge, lty = 3, col = "blue")
+    legend_text <- c(legend_text, "Marchenko-Pastur upper edge")
+    legend_col <- c(legend_col, "blue")
+    legend_lty <- c(legend_lty, 3)
+  }
+  legend("topright", legend = legend_text, col = legend_col, lty = legend_lty, bty = "n", cex = 0.8)
+  dev.off()
+  cat(sprintf("Scree diagnostics: %s.{eigenvalues.tsv,scree.rds,scree.pdf}\n", prefix))
 }
 
 # Marchenko_PC sub-step: takes residFile, matching notebook [Marchenko_PC_2]
@@ -303,6 +345,11 @@ run_marchenko_from_resid <- function(opt) {
     ))
   }
 
+  mp_edge <- NA_real_
+  if (choose_k_method == "Marchenko") {
+    mp_edge <- suppressWarnings(as.numeric(attr(n_factors, "limit")))
+    if (length(mp_edge) != 1) mp_edge <- NA_real_
+  }
   factors <- as.data.frame(resid_pc$rotated[, seq_len(n_factors), drop = FALSE])
   colnames(factors) <- paste0("Hidden_Factor_PC", seq_len(n_factors))
   factors <- as.data.frame(t(factors))
@@ -314,6 +361,9 @@ run_marchenko_from_resid <- function(opt) {
   )
   dir.create(dirname(out_file), showWarnings = FALSE, recursive = TRUE)
   write_delim(rbind(cov_df_common, factors), out_file, "\t")
+  save_pca_diagnostics(
+    resid_pc$sdev^2, n_factors, sub("\\.gz$", "", out_file), choose_k_method, mp_edge
+  )
   cat(sprintf("Output: %s (%d factors × %d samples)\n",
               out_file, n_factors, length(common_samples)))
 }
