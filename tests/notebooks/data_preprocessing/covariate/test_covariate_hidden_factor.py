@@ -86,6 +86,18 @@ def test_marchenko_pc(run_r, repo_root, tmp_path, method):
     # known covariates are stacked above the inferred hidden factors
     assert {"sex", "age", "PC1"}.issubset(set(rows))
     assert any(r.startswith("Hidden_Factor_PC") for r in rows)
+    # diagnostics for checking the choice of K: eigenvalues + scree plot (pdf, rds)
+    stem = out.name[: -len(".gz")]
+    eig_rows = [
+        ln.split("\t") for ln in (tmp_path / f"{stem}.eigenvalues.tsv").read_text().splitlines()
+    ]
+    assert eig_rows[0] == [
+        "PC", "eigenvalue", "variance_explained", "cumulative_variance_explained", "retained",
+    ] + (["permutation_p"] if method == "Buja_Eyuboglu" else [])
+    n_factors = sum(r.startswith("Hidden_Factor_PC") for r in rows)
+    assert sum(r[4] == "TRUE" for r in eig_rows[1:]) == n_factors
+    assert (tmp_path / f"{stem}.scree.pdf").stat().st_size > 0
+    assert (tmp_path / f"{stem}.scree.rds").stat().st_size > 0
     # regression: both routes reproduce their committed factor table within tolerance.
     # Marchenko is closed-form; Buja_Eyuboglu goes through jackstraw::permutationPA(B=100)
     # whose B permutations are now seeded (--seed 1), making the selected factor count and
